@@ -18,6 +18,14 @@ def main() -> int:
     raw = (ROOT / "entry.txt").read_bytes()
     text = raw.decode("utf-8")
     text = text.replace("\r\n", "\n")
+    # A single trailing newline is a file artifact, not part of the line:
+    # drop it so the output stays exactly one line, byte-identical.
+    if text.endswith("\n"):
+        text = text[:-1]
+    if any(ord(ch) < 0x20 and ch != "\t" for ch in text):
+        print("entry.txt must not contain control characters",
+              file=sys.stderr)
+        return 1
     if not 1 <= len(text) <= 199:
         print(f"entry.txt must be 1-199 characters, got {len(text)}",
               file=sys.stderr)
